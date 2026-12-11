@@ -79,6 +79,14 @@ public class Main {
         ficha.getVisitas().forEach(System.out::println);
         System.out.println("Mascota 9999: " + hibernate.buscarFichaCompleta(9999));
 
+        titulo("H8 moverVisita");
+        hibernate.moverVisita(1, 3);
+        hibernate.moverVisita(9999, 3);
+        hibernate.moverVisita(1, 9999);
+        System.out.println("Visita 1 movida a la mascota 3");
+        hibernate.buscarFichaCompleta(2).getVisitas().forEach(System.out::println);
+        hibernate.buscarFichaCompleta(3).getVisitas().forEach(System.out::println);
+
         sf.close();
     }
 

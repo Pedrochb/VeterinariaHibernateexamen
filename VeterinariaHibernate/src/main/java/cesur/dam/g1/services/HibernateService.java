@@ -1,6 +1,7 @@
 package cesur.dam.g1.services;
 
 import cesur.dam.g1.models.Mascota;
+import cesur.dam.g1.models.Visita;
 import cesur.dam.g1.repositories.MascotaRepository;
 import cesur.dam.g1.repositories.VisitaRepository;
 import org.hibernate.Session;
@@ -43,6 +44,28 @@ public class HibernateService {
             Mascota ficha = mascotaRepository.findFichaCompleta(idMascota).orElse(null);
             tx.commit();
             return ficha;
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
+    }
+
+    public void moverVisita(Integer idVisita, Integer idMascotaDestino) {
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            Visita visita = visitaRepository.findById(idVisita).orElse(null);
+            Mascota destino = mascotaRepository.findById(idMascotaDestino).orElse(null);
+
+            if (visita != null && destino != null) {
+                // Alternativa: un UPDATE en HQL; aquí Hibernate detecta el cambio solo (dirty checking)
+                visita.getMascota().removeVisita(visita);
+                destino.addVisita(visita);
+            }
+
+            tx.commit();
         } catch (RuntimeException ex) {
             if (tx.isActive()) {
                 tx.rollback();
