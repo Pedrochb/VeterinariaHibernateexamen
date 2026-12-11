@@ -35,6 +35,10 @@ public class Main {
         titulo("H4 registrarVisita");
         jdbc.registrarVisita(1, LocalDate.parse("2026-12-01"), "Vacunación", new BigDecimal("42.50"));
         System.out.println("Visita registrada para la mascota 1");
+
+        titulo("H5 facturacionPorMascota");
+        jdbc.facturacionPorMascota().forEach((id, importe) ->
+                System.out.println("Mascota " + id + ": " + importe));
     }
 
     private static void titulo(String texto) {

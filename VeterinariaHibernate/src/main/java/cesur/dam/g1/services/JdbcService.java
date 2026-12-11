@@ -6,7 +6,9 @@ import cesur.dam.g1.models.VisitaJson;
 import java.math.BigDecimal;
 import java.sql.*;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class JdbcService {
 
@@ -58,6 +60,22 @@ public class JdbcService {
                 throw e;
             }
         }
+    }
+
+    public Map<Integer, BigDecimal> facturacionPorMascota() throws SQLException {
+        Map<Integer, BigDecimal> facturacion = new LinkedHashMap<>();
+        String sql = "SELECT m.id, COALESCE(SUM(v.importe), 0) AS total "
+                + "FROM mascota m LEFT JOIN visita v ON v.mascota_id = m.id "
+                + "GROUP BY m.id ORDER BY m.id";
+
+        try (Connection con = DriverManager.getConnection(URL, USER, PASSWORD);
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                facturacion.put(rs.getInt("id"), rs.getBigDecimal("total"));
+            }
+        }
+        return facturacion;
     }
 
     // Alternativa: UNIQUE(nombre, nombre_dueno) en la tabla e INSERT IGNORE
