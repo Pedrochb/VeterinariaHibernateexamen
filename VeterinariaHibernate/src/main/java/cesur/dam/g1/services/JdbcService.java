@@ -39,6 +39,27 @@ public class JdbcService {
         return insertadas;
     }
 
+    public void registrarVisita(int idMascota, LocalDate fecha, String motivo, BigDecimal importe) throws SQLException {
+        try (Connection con = DriverManager.getConnection(URL, USER, PASSWORD)) {
+            con.setAutoCommit(false);
+            try {
+                insertarVisita(con, idMascota, fecha, motivo, importe);
+
+                // Alternativa: MAX(fecha) para no retroceder si la visita es anterior a la última
+                try (PreparedStatement ps = con.prepareStatement(
+                        "UPDATE mascota SET ultima_visita = ? WHERE id = ?")) {
+                    ps.setDate(1, Date.valueOf(fecha));
+                    ps.setInt(2, idMascota);
+                    ps.executeUpdate();
+                }
+                con.commit();
+            } catch (SQLException e) {
+                con.rollback();
+                throw e;
+            }
+        }
+    }
+
     // Alternativa: UNIQUE(nombre, nombre_dueno) en la tabla e INSERT IGNORE
     private boolean existe(Connection con, MascotaJson m) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(

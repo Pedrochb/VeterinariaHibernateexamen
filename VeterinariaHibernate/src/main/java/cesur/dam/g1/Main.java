@@ -4,6 +4,7 @@ import cesur.dam.g1.models.MascotaJson;
 import cesur.dam.g1.services.FicherosService;
 import cesur.dam.g1.services.JdbcService;
 
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -30,6 +31,10 @@ public class Main {
         titulo("H3 importarMascotas");
         System.out.println("Primera vez, insertadas: " + jdbc.importarMascotas(mascotas));
         System.out.println("Segunda vez, insertadas: " + jdbc.importarMascotas(mascotas));
+
+        titulo("H4 registrarVisita");
+        jdbc.registrarVisita(1, LocalDate.parse("2026-12-01"), "Vacunación", new BigDecimal("42.50"));
+        System.out.println("Visita registrada para la mascota 1");
     }
 
     private static void titulo(String texto) {
