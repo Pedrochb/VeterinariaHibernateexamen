@@ -2,6 +2,7 @@ package cesur.dam.g1;
 
 import cesur.dam.g1.models.MascotaJson;
 import cesur.dam.g1.services.FicherosService;
+import cesur.dam.g1.services.JdbcService;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,6 +13,7 @@ public class Main {
 
     public static void main(String[] args) throws Exception {
         FicherosService ficheros = new FicherosService();
+        JdbcService jdbc = new JdbcService();
 
         titulo("H1 leerMascotas");
         List<MascotaJson> mascotas = ficheros.leerMascotas("mascotas.json");
@@ -24,6 +26,10 @@ public class Main {
         System.out.println("Visitas en la agenda: " + total);
         total = ficheros.generarAgenda(mascotas, LocalDate.parse("2000-01-01"), "agenda-vacia.txt");
         System.out.println("Día sin visitas -> visitas en la agenda: " + total);
+
+        titulo("H3 importarMascotas");
+        System.out.println("Primera vez, insertadas: " + jdbc.importarMascotas(mascotas));
+        System.out.println("Segunda vez, insertadas: " + jdbc.importarMascotas(mascotas));
     }
 
     private static void titulo(String texto) {
