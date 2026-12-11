@@ -50,4 +50,12 @@ public class MascotaRepository implements Repository<Mascota,Integer> {
     public void delete(Mascota entity) {
         this.sessionFactory.getCurrentSession().remove(entity);
     }
+
+    // Alternativa: findById y acceder a getVisitas() dentro de la transacción (carga perezosa)
+    public Optional<Mascota> findFichaCompleta(Integer id) {
+        return this.sessionFactory.getCurrentSession()
+                .createQuery("FROM Mascota m LEFT JOIN FETCH m.visitas WHERE m.id = :id", Mascota.class)
+                .setParameter("id", id)
+                .uniqueResultOptional();
+    }
 }

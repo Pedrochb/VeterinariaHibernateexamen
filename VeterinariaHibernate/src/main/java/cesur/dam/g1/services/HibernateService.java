@@ -35,4 +35,19 @@ public class HibernateService {
             throw ex;
         }
     }
+
+    public Mascota buscarFichaCompleta(Integer idMascota) {
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            Mascota ficha = mascotaRepository.findFichaCompleta(idMascota).orElse(null);
+            tx.commit();
+            return ficha;
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
+    }
 }

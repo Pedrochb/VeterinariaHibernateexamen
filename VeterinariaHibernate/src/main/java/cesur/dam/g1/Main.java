@@ -73,6 +73,12 @@ public class Main {
         Mascota guardada = hibernate.guardarMascotaConVisitas(rocky);
         System.out.println("Guardada con id " + guardada.getId());
 
+        titulo("H7 buscarFichaCompleta");
+        Mascota ficha = hibernate.buscarFichaCompleta(3);
+        System.out.println(ficha);
+        ficha.getVisitas().forEach(System.out::println);
+        System.out.println("Mascota 9999: " + hibernate.buscarFichaCompleta(9999));
+
         sf.close();
     }
 
