@@ -3,6 +3,9 @@ package cesur.dam.g1;
 import cesur.dam.g1.models.MascotaJson;
 import cesur.dam.g1.services.FicherosService;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 
 public class Main {
@@ -14,6 +17,13 @@ public class Main {
         List<MascotaJson> mascotas = ficheros.leerMascotas("mascotas.json");
         mascotas.forEach(m -> System.out.println(m.nombre() + " (" + m.especie() + ") - "
                 + m.visitas().size() + " visitas"));
+
+        titulo("H2 generarAgenda");
+        int total = ficheros.generarAgenda(mascotas, LocalDate.parse("2026-05-18"), "agenda.txt");
+        System.out.println(Files.readString(Path.of("agenda.txt")));
+        System.out.println("Visitas en la agenda: " + total);
+        total = ficheros.generarAgenda(mascotas, LocalDate.parse("2000-01-01"), "agenda-vacia.txt");
+        System.out.println("Día sin visitas -> visitas en la agenda: " + total);
     }
 
     private static void titulo(String texto) {
