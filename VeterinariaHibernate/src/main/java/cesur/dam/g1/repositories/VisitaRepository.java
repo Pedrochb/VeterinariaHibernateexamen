@@ -4,6 +4,7 @@ import cesur.dam.g1.models.Visita;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -49,5 +50,14 @@ public class VisitaRepository implements Repository<Visita,Integer> {
     @Override
     public void delete(Visita entity) {
         this.sessionFactory.getCurrentSession().remove(entity);
+    }
+
+    public List<Visita> findByImporteMayorQue(BigDecimal importeMinimo) {
+        return this.sessionFactory.getCurrentSession()
+                .createQuery(
+                        "FROM Visita v JOIN FETCH v.mascota WHERE v.importe > :importe ORDER BY v.importe DESC",
+                        Visita.class)
+                .setParameter("importe", importeMinimo)
+                .getResultList();
     }
 }

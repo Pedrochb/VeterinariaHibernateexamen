@@ -8,6 +8,9 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 public class HibernateService {
 
     private final SessionFactory sf;
@@ -66,6 +69,21 @@ public class HibernateService {
             }
 
             tx.commit();
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
+    }
+
+    public List<Visita> visitasCaras(BigDecimal importeMinimo) {
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            List<Visita> visitas = visitaRepository.findByImporteMayorQue(importeMinimo);
+            tx.commit();
+            return visitas;
         } catch (RuntimeException ex) {
             if (tx.isActive()) {
                 tx.rollback();

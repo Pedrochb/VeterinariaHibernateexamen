@@ -87,6 +87,12 @@ public class Main {
         hibernate.buscarFichaCompleta(2).getVisitas().forEach(System.out::println);
         hibernate.buscarFichaCompleta(3).getVisitas().forEach(System.out::println);
 
+        titulo("H9 visitasCaras");
+        for (Visita v : hibernate.visitasCaras(new BigDecimal("30"))) {
+            System.out.println(v.getFecha() + " | " + v.getMotivo() + " | " + v.getImporte()
+                    + " | " + v.getMascota().getNombre() + " | " + v.getMascota().getNombreDueno());
+        }
+
         sf.close();
     }
 
