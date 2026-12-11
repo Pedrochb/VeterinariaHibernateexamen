@@ -1,8 +1,14 @@
 package cesur.dam.g1;
 
+import cesur.dam.g1.models.Mascota;
 import cesur.dam.g1.models.MascotaJson;
+import cesur.dam.g1.models.Visita;
+import cesur.dam.g1.repositories.MascotaRepository;
+import cesur.dam.g1.repositories.VisitaRepository;
 import cesur.dam.g1.services.FicherosService;
+import cesur.dam.g1.services.HibernateService;
 import cesur.dam.g1.services.JdbcService;
+import org.hibernate.SessionFactory;
 
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -15,6 +21,10 @@ public class Main {
     public static void main(String[] args) throws Exception {
         FicherosService ficheros = new FicherosService();
         JdbcService jdbc = new JdbcService();
+
+        SessionFactory sf = SessionFactoryProvider.getSessionFactory();
+        HibernateService hibernate = new HibernateService(
+                sf, new MascotaRepository(sf), new VisitaRepository(sf));
 
         titulo("H1 leerMascotas");
         List<MascotaJson> mascotas = ficheros.leerMascotas("mascotas.json");
@@ -39,6 +49,31 @@ public class Main {
         titulo("H5 facturacionPorMascota");
         jdbc.facturacionPorMascota().forEach((id, importe) ->
                 System.out.println("Mascota " + id + ": " + importe));
+
+        titulo("H6 guardarMascotaConVisitas");
+        Mascota rocky = new Mascota();
+        rocky.setNombre("Rocky");
+        rocky.setEspecie("Perro");
+        rocky.setFechaNacimiento(LocalDate.parse("2019-06-01"));
+        rocky.setNombreDueno("Marta Ruiz");
+        rocky.setTelefonoDueno("600111222");
+
+        Visita v1 = new Visita();
+        v1.setFecha(LocalDate.parse("2026-12-05"));
+        v1.setMotivo("Desparasitación");
+        v1.setImporte(new BigDecimal("60.00"));
+        rocky.addVisita(v1);
+
+        Visita v2 = new Visita();
+        v2.setFecha(LocalDate.parse("2026-12-09"));
+        v2.setMotivo("Revisión general");
+        v2.setImporte(new BigDecimal("30.00"));
+        rocky.addVisita(v2);
+
+        Mascota guardada = hibernate.guardarMascotaConVisitas(rocky);
+        System.out.println("Guardada con id " + guardada.getId());
+
+        sf.close();
     }
 
     private static void titulo(String texto) {
